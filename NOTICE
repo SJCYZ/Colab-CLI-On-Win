@@ -1,0 +1,10 @@
+Colab CLI for Windows is an independent port, unaffiliated with Google.
+
+Based on google-colab-cli 0.8.1, Copyright 2026 Google LLC.
+https://github.com/googlecolab/google-colab-cli
+Apache License 2.0, reproduced in LICENSE.
+Source archive from https://pypi.org/project/google-colab-cli/0.8.1/
+SHA256 1b18f3e2de60822bada959aebdf4bf576fad5afb2c6cb52f892494632a69bba6
+
+The Windows port changes packaging, console and file handling, local
+storage, update behavior, diagnostics, documentation and tests.

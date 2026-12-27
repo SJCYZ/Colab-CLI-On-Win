@@ -1,0 +1,49 @@
+name: Windows
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.13
+      - run: uv run --locked ruff check src tests tools integration/loopback.py integration/live.py integration/ssh_local.py integration/update_feed.py
+      - run: uv run --locked pytest -q
+      - run: uv run --locked python tools/build.py --arch all
+      - run: uv run --locked --with trustme integration/update_feed.py
+      - run: ./tools/ci-install.ps1 amd64
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+      - run: uv run --locked python integration/loopback.py dist/colab/colab.exe
+      - run: uv run --python 3.13 integration/ssh_local.py dist/colab/colab.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colab-win
+          path: |
+            dist/colab-win-*.zip
+            dist/colab-win-*.msi
+            dist/colab-win-*.json
+          if-no-files-found: error
+  arm64:
+    needs: windows
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: colab-win
+          path: dist
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.13
+      - run: tar.exe -xf dist/colab-win-arm64.zip -C dist
+      - run: uv run --locked --with trustme integration/update_feed.py
+      - run: ./tools/ci-install.ps1 arm64
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+      - run: .\dist\colab\colab.exe doctor
+      - run: uv run --locked python integration/loopback.py dist/colab/colab.exe
+      - run: uv run --python 3.13 integration/ssh_local.py dist/colab/colab.exe

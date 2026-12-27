@@ -1,0 +1,88 @@
+[project]
+name = "colab-cli-win"
+version = "0.8.1+win.2"
+description = "Unofficial Windows port of the Google Colab CLI."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+keywords = [
+    "colab",
+    "google-colab",
+    "jupyter",
+    "notebook",
+    "cli",
+]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development",
+]
+dependencies = [
+    "click>=8.0",
+    "filelock>=4.2.1",
+    "google-auth>=2.49.1",
+    "google-auth-oauthlib>=1.3.0",
+    "html2text>=2024.2.26",
+    "jupyter-kernel-client==0.9.0",
+    "keyring>=25.7.0",
+    "nbformat>=5.10.4",
+    "packaging>=24.0",
+    "psutil>=7",
+    "prompt-toolkit>=3.0.52",
+    "pydantic>=2.12.5",
+    "pygments>=2.19.2",
+    "requests>=2.32.5",
+    "rich>=14.3.3",
+    "typer>=0.30.1,<0.31",
+    "typing-extensions>=4.0",
+    "websocket-client>=1.6",
+]
+
+[project.scripts]
+colab = "colab_cli.cli:main"
+colab-win = "colab_cli.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# Pin core metadata to 2.4: hatchling 1.32.0 defaults to 2.5, which our
+# publishing pipeline rejects with "'2.5' is not a valid metadata version",
+# silently failing the release. Drop this once 2.5 is accepted.
+core-metadata-version = "2.4"
+packages = ["src/colab_cli"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"README.md" = "colab_cli/README.md"
+"skills/colab-operator/SKILL.md" = "colab_cli/SKILL.md"
+"skills" = "colab_cli/plugin/skills"
+".antigravity-plugin" = "colab_cli/plugin/.antigravity-plugin"
+"mcp_config.json" = "colab_cli/plugin/mcp_config.json"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/skills", "/.antigravity-plugin", "/mcp_config.json", "/tests", "/docs", "/integration", "/tools", "/LICENSE", "/NOTICE", "/README.md", "/pyproject.toml", "/uv.lock"]
+# The sdist is uploaded alongside the wheel and is validated separately, so it
+# needs the same pin.
+core-metadata-version = "2.4"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[dependency-groups]
+dev = [
+    "distlib==0.4.0",
+    "tornado>=6.4",
+    "pytest>=9.0.2",
+    "pytest-cov>=7.0.0",
+    "pytest-mock>=3.15.1",
+    "ruff>=0.15.6",
+]

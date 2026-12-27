@@ -1,0 +1,21 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Colab CLI for Windows" Manufacturer="Colab CLI Win Project" Version="$(Version)" Scope="perUser" UpgradeCode="08D2369C-0ED2-417F-A3F7-9C4CC54F7C83">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Colab CLI for Windows is installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="Programs" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="ColabCLI" />
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Main" Title="Colab CLI" Level="1">
+      <ComponentGroupRef Id="Client" />
+    </Feature>
+    <ComponentGroup Id="Client" Directory="INSTALLFOLDER">
+      <Files Include="$(Source)\**" />
+      <Component Id="UserPath" Guid="F9D3007A-7B78-4539-9E2E-5A89D2070A12">
+        <RegistryValue Root="HKCU" Key="Software\ColabCLIWin" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" KeyPath="yes" />
+        <Environment Id="PathEntry" Name="PATH" Action="set" Part="last" System="no" Value="[INSTALLFOLDER]" />
+      </Component>
+    </ComponentGroup>
+  </Package>
+</Wix>

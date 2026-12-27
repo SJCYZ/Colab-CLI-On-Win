@@ -1,0 +1,10 @@
+{
+  "name": "colab-cli-win",
+  "displayName": "Colab CLI for Windows (unofficial)",
+  "version": "0.8.1.2",
+  "description": "Use the Windows Colab CLI for runtime management, file sync and background scripts. Includes the upstream Colab MCP server configuration.",
+  "author": {"name": "Colab CLI Win Project"},
+  "license": "Apache-2.0",
+  "keywords": ["windows", "colab", "python", "mcp"],
+  "suggestedPrompts": ["Check my local Colab installation", "Show the active Colab sessions", "Show the status of my background jobs"]
+}
