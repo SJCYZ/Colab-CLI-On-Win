@@ -11,7 +11,7 @@
 | SSH | 系统 OpenSSH 通过移植版生成的 VS Code 配置和 WebSocket 代理连接临时本机 SSH 服务，使用临时 Ed25519 密钥认证。256 KiB 二进制数据往返一致。服务只回送测试数据。 |
 | VS Code | 便携版 1.151.1 和 Remote SSH 0.128.0 通过真实 Colab 端到端测试。`colab vscode --open` 使用 Windows OpenSSH 和临时 Ed25519 密钥连接 CPU 运行时，成功安装并启动 VS Code Server，打开 `/content`，读写文件。 |
 | Antigravity | agy 1.6.4 在临时用户目录安装、严格校验、禁用、启用和卸载插件。识别到一个技能和一个 MCP 服务。使用插件配置单独启动上游 Colab MCP 1.0.1，完成初始化并列出 `open_colab_browser_connection`。未打开浏览器授权。 |
-| ARM64 | 对照清单核对 MSI、架构和 PATH 项，检查 ZIP 内 40 个 PE 文件均为 ARM64。与 x64 包比较，外部 DLL 依赖列表一致。尚未在 ARM64 Windows 上运行程序。 |
+| ARM64 | 对照清单核对 MSI、架构和 PATH 项，检查 ZIP 内 40 个 PE 文件均为 ARM64。与 x64 包比较，外部 DLL 依赖列表一致。后续已在 Windows 11 ARM64 运行器上验证原生运行。 |
 | 真实 Colab | 第一个临时 CPU 会话验证 Python 计算、分块文件往返和监控。另一个单独授权的 CPU 会话验证 VS Code 远程编辑。两个会话均已释放，分别确认对应端点从 Google 活动分配列表消失。 |
 
 ### VS Code 远程文件验证
@@ -49,4 +49,10 @@ uv run --locked --with trustme integration/update_feed.py
 .\tools\ci-install.ps1 amd64 -LocalTest -UpgradeFrom .\older\colab-win-amd64.msi
 ```
 
-ARM64 原生验证已配置在 Windows CI 的第二个作业中。该作业需要可用的 ARM64 Windows 运行器。
+## GitHub Actions 补充验证
+
+2026-12-28，[构建及两个原生测试作业](https://github.com/SJCYZ/Colab-CLI-On-Win/actions/runs/52156770357) 全部通过。该次运行使用与发布版相同的客户端源码重新构建。相对发布标签，变动仅涉及 CI 工作流和安装测试脚本。
+
+- [Windows x64](https://github.com/SJCYZ/Colab-CLI-On-Win/actions/runs/52156770357/job/161281103432) 和 [Windows 11 ARM64](https://github.com/SJCYZ/Colab-CLI-On-Win/actions/runs/52156770357/job/161281103384) 均通过原生启动、回环测试、SSH 公钥认证及 256 KiB 数据往返、HTTPS 更新校验和 MSI 安装卸载。
+- 两台 GitHub 运行器的用户 PATH 在卸载后从 124 个字符变为 123 个字符。差异仅为末尾分号，所有路径条目及顺序保持不变。未残留客户端可执行文件、产品注册或用户注册表项。
+- CI 不使用个人登录信息。真实 Colab 和 VS Code 远程编辑测试在本地 x64 主机完成。
