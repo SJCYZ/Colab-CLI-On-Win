@@ -79,9 +79,19 @@ try {
         Invoke-Installer '/x' $product
     }
 }
-if ((Test-Path -LiteralPath $exe) -or (Test-UserPathEntry) -or
-    (Test-Path HKCU:\Software\ColabCLIWin) -or @($installer.RelatedProducts($upgradeId)).Length -or
-    [Environment]::GetEnvironmentVariable('Path','User') -cne $before) {
-    throw 'Uninstall did not restore the original state'
+if (Test-Path -LiteralPath $exe) { throw 'Uninstall left the installed executable' }
+if (Test-UserPathEntry) { throw 'Uninstall left ColabCLI in the user PATH' }
+if (Test-Path HKCU:\Software\ColabCLIWin) { throw 'Uninstall left the ColabCLIWin registry key' }
+if (@($installer.RelatedProducts($upgradeId)).Length) { throw 'Uninstall left a registered MSI product' }
+$after = [Environment]::GetEnvironmentVariable('Path','User')
+if ($after -cne $before) {
+    # Windows Installer may consume a trailing list separator when appending PATH.
+    # Preserve the exact order, spelling and number of all actual entries.
+    if (([string]$after).TrimEnd(';') -cne ([string]$before).TrimEnd(';')) {
+        throw "Uninstall changed user PATH entries (length $($before.Length) -> $($after.Length))"
+    }
+    Write-Output "Only trailing PATH separators changed (length $($before.Length) -> $($after.Length))"
+} else {
+    Write-Output 'Original user PATH restored byte for byte.'
 }
-Write-Output 'Uninstalled. Registration cleared and original user PATH restored.'
+Write-Output 'Uninstalled. Registration cleared and original user PATH entries restored.'
