@@ -4,6 +4,10 @@ on: [push, pull_request]
 permissions:
   contents: read
 
+# Typer otherwise adds ANSI escapes inside option names under GITHUB_ACTIONS.
+env:
+  _TYPER_FORCE_DISABLE_TERMINAL: "1"
+
 jobs:
   windows:
     runs-on: windows-latest
